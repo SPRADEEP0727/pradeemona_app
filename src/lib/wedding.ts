@@ -97,6 +97,8 @@ export const wedding = {
   },
   hasReception: Boolean(receptionDate || receptionTime || receptionPlace.name || receptionPlace.address),
   heroPhoto: weddingConfig.photos.hero,
+  portraitPhoto: weddingConfig.photos.portrait,
+  portraitQuote: clean(weddingConfig.portraitQuote),
   story: weddingConfig.story,
   gallery: weddingConfig.gallery,
   audioSrc: clean(weddingConfig.audioSrc),

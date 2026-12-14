@@ -1,3 +1,4 @@
+import { Flourish } from "@/components/Ornaments";
 import { Reveal } from "@/components/Reveal";
 
 type SectionHeadingProps = {
@@ -21,7 +22,7 @@ export function SectionHeading({ id, eyebrow, title, intro, align = "center" }: 
         </h2>
       </Reveal>
       <Reveal delay={240}>
-        <div className={`hairline mt-8 w-24 ${centered ? "mx-auto" : ""}`} aria-hidden="true" />
+        <Flourish className={`mt-7 ${centered ? "mx-auto" : ""}`} />
         {intro ? <p className="mt-8 text-base text-muted sm:text-lg">{intro}</p> : null}
       </Reveal>
     </header>

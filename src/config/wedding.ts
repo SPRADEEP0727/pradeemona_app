@@ -69,8 +69,12 @@ export type WeddingConfig = {
   };
   photos: {
     hero: Photo | null;
+    /** Portrait-orientation photo of the couple, shown at the end of Our Story. */
+    portrait: Photo | null;
   };
   story: StoryMilestone[];
+  /** A line shown beside the couple portrait. */
+  portraitQuote: string | null;
   gallery: GalleryPhoto[];
   /** Path to a licensed or user-provided audio file under /public. */
   audioSrc: string | null;
@@ -110,6 +114,13 @@ export const weddingConfig: WeddingConfig = {
     // Example once supplied:
     // hero: { src: "/photos/hero.jpg", alt: "Pradeep and Monisha smiling together", width: 2400, height: 1600, focal: "50% 35%" },
     hero: null,
+    portrait: {
+      src: "/photos/couple%20portrait.png",
+      alt: "Monisha smiling at the camera as Pradeep holds her close",
+      width: 941,
+      height: 1672,
+      focal: "50% 25%",
+    },
   },
   // Each milestone: { title, dateLabel?, body?, photo? }. Separate paragraphs in `body` with a blank line.
   story: [
@@ -140,6 +151,8 @@ export const weddingConfig: WeddingConfig = {
         "Maybe we didn’t write the beginning of this story ourselves. But together, we’re going to write every chapter that comes next.",
     },
   ],
+  portraitQuote:
+    "Sometimes love isn’t about knowing someone for a lifetime. It’s about meeting someone and feeling like your heart has known them forever.",
   // Example photo:
   // { src: "/photos/gallery/01.jpg", alt: "…", width: 1600, height: 2000, category: "Engagement" }
   gallery: [],

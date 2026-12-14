@@ -1,3 +1,4 @@
+import { Flourish } from "@/components/Ornaments";
 import { PhotoFrame } from "@/components/PhotoFrame";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -23,7 +24,11 @@ export function OurStorySection() {
           id="story-title"
           eyebrow="Our Story"
           title="Two hearts, one journey"
-          intro={hasStory ? undefined : "Our story is still being written into these pages. The chapters will be shared here soon."}
+          intro={
+            hasStory
+              ? undefined
+              : "Our story is still being written into these pages. The chapters will be shared here soon."
+          }
         />
 
         <ol className="relative mt-20 sm:mt-28">
@@ -38,13 +43,23 @@ export function OurStorySection() {
             <span
               aria-hidden="true"
               className="mx-auto hidden h-20 w-px md:block"
-              style={{ backgroundImage: "linear-gradient(var(--gold) 50%, transparent 0)", backgroundSize: "1px 8px", opacity: 0.6 }}
+              style={{
+                backgroundImage: "linear-gradient(var(--gold) 50%, transparent 0)",
+                backgroundSize: "1px 8px",
+                opacity: 0.6,
+              }}
             />
             <DestinationPin />
-            <p className="display mt-6 text-3xl italic text-ivory sm:text-5xl">Our Forever Begins</p>
-            <p className="eyebrow mt-6">
-              <time dateTime={isoDate(wedding.date)}>{wedding.dateDotted}</time>
-            </p>
+            {wedding.portraitPhoto ? (
+              <PortraitFeature />
+            ) : (
+              <>
+                <p className="display mt-6 text-3xl italic text-ivory sm:text-5xl">Our Forever Begins</p>
+                <p className="eyebrow mt-6">
+                  <time dateTime={isoDate(wedding.date)}>{wedding.dateDotted}</time>
+                </p>
+              </>
+            )}
           </Reveal>
         ) : null}
       </div>
@@ -100,6 +115,41 @@ function Waypoint() {
   );
 }
 
+/** Editorial spread at the end of the route: a tall portrait beside the couple's names and a line from their story. */
+function PortraitFeature() {
+  return (
+    <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 items-center gap-14 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-20">
+      <div className="relative mx-auto w-[min(78vw,22rem)]">
+        {/* Offset gold outline behind the print */}
+        <span aria-hidden="true" className="absolute inset-0 translate-x-4 translate-y-4 border border-gold/50" />
+        <div className="relative aspect-[9/14] overflow-hidden bg-wine shadow-[0_30px_70px_-20px_rgba(0,0,0,0.85)]">
+          <PhotoFrame photo={wedding.portraitPhoto} fill sizes="(min-width: 768px) 352px, 78vw" />
+        </div>
+      </div>
+
+      <div className="text-center md:text-left">
+        <p className="eyebrow">The Couple</p>
+        <p className="display mt-5 text-5xl text-ivory sm:text-6xl">
+          {wedding.partnerOne}
+          <span className="text-shimmer mx-3 italic">&amp;</span>
+          <br />
+          {wedding.partnerTwo}
+        </p>
+        <Flourish className="mt-8 md:ml-0 mx-auto" />
+        {wedding.portraitQuote ? (
+          <blockquote className="display mt-8 max-w-md text-xl italic leading-relaxed text-ivory/85 max-md:mx-auto sm:text-2xl">
+            &ldquo;{wedding.portraitQuote}&rdquo;
+          </blockquote>
+        ) : null}
+        <p className="display mt-10 text-3xl italic text-gold sm:text-4xl">Our Forever Begins</p>
+        <p className="eyebrow mt-4 text-muted">
+          <time dateTime={isoDate(wedding.date)}>{wedding.dateDotted}</time>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function DestinationPin() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 32" className="mx-auto h-9 w-7 text-gold">
@@ -139,10 +189,7 @@ function Milestone({ milestone, index, pending }: { milestone: StoryMilestone; i
         ) : null}
       </Reveal>
       {milestone.photo ? (
-        <Reveal
-          delay={150}
-          className={`relative mt-8 md:mt-0 ${flip ? "md:col-start-1 md:row-start-1" : ""}`}
-        >
+        <Reveal delay={150} className={`relative mt-8 md:mt-0 ${flip ? "md:col-start-1 md:row-start-1" : ""}`}>
           <div className="overflow-hidden">
             <PhotoFrame photo={milestone.photo} sizes="(min-width: 768px) 40vw, 90vw" />
           </div>
