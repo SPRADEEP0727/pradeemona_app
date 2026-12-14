@@ -111,9 +111,35 @@ export const weddingConfig: WeddingConfig = {
     // hero: { src: "/photos/hero.jpg", alt: "Pradeep and Monisha smiling together", width: 2400, height: 1600, focal: "50% 35%" },
     hero: null,
   },
-  // Example milestone:
-  // { title: "Where it began", dateLabel: "2019", body: "…", photo: null }
-  story: [],
+  // Each milestone: { title, dateLabel?, body?, photo? }. Separate paragraphs in `body` with a blank line.
+  story: [
+    {
+      title: "It Was Written Somewhere",
+      body:
+        "I never really believed in “Made for Each Other.”\n\n" +
+        "I thought it was just something people said in movies and stories. I never imagined that one day, I would meet someone who would make me question everything I believed about love.",
+    },
+    {
+      title: "A Match We Never Expected",
+      body:
+        "We met through matrimony. It was supposed to be the beginning of getting to know someone, a simple introduction between two people.\n\n" +
+        "But somewhere between our first conversations and the moments that followed, something beautiful started happening.",
+    },
+    {
+      title: "Strangers, Yet So Familiar",
+      body:
+        "We had only just met, but it never felt that way.\n\n" +
+        "The comfort, the understanding, the conversations and the connection… everything felt so natural. It was almost as if we had known each other for years.\n\n" +
+        "We didn’t feel like two strangers trying to build a relationship. We felt like two people who had somehow found their way back to each other.",
+    },
+    {
+      title: "And Then, I Believed",
+      body:
+        "I never trusted the idea of “Made for Each Other” until I met you.\n\n" +
+        "Now I understand. Sometimes love isn’t about knowing someone for a lifetime. It’s about meeting someone and feeling like your heart has known them forever.\n\n" +
+        "Maybe we didn’t write the beginning of this story ourselves. But together, we’re going to write every chapter that comes next.",
+    },
+  ],
   // Example photo:
   // { src: "/photos/gallery/01.jpg", alt: "…", width: 1600, height: 2000, category: "Engagement" }
   gallery: [],

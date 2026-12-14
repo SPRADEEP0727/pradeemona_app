@@ -3,6 +3,7 @@ import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { StoryMilestone } from "@/config/wedding";
 import { wedding } from "@/lib/wedding";
+import { isoDate } from "@/lib/format";
 
 /** Chapter headings shown until the couple's own story is added to the config. */
 const PENDING_CHAPTERS = ["Where it began", "A journey together", "The moments we treasure", "Forever starts here"];
@@ -26,35 +27,113 @@ export function OurStorySection() {
         />
 
         <ol className="relative mt-20 sm:mt-28">
-          {/* Timeline spine */}
-          <span
-            aria-hidden="true"
-            className="absolute bottom-0 left-[0.3125rem] top-0 w-px bg-line md:left-1/2 md:-translate-x-1/2"
-          />
           {hasStory
             ? wedding.story.map((m, i) => <Milestone key={`${m.title}-${i}`} milestone={m} index={i} />)
             : PENDING_CHAPTERS.map((title, i) => <Milestone key={title} milestone={{ title }} index={i} pending />)}
         </ol>
+
+        {hasStory ? (
+          <Reveal className="relative text-center">
+            {/* Final stretch of the route, arriving at the destination pin. */}
+            <span
+              aria-hidden="true"
+              className="mx-auto hidden h-20 w-px md:block"
+              style={{ backgroundImage: "linear-gradient(var(--gold) 50%, transparent 0)", backgroundSize: "1px 8px", opacity: 0.6 }}
+            />
+            <DestinationPin />
+            <p className="display mt-6 text-3xl italic text-ivory sm:text-5xl">Our Forever Begins</p>
+            <p className="eyebrow mt-6">
+              <time dateTime={isoDate(wedding.date)}>{wedding.dateDotted}</time>
+            </p>
+          </Reveal>
+        ) : null}
       </div>
     </section>
   );
 }
 
+/**
+ * One stretch of the winding route. Each stretch leaves and rejoins the centre line
+ * (desktop) or the left rail (mobile), swinging into the empty side, so consecutive
+ * stretches meet with matching tangents and read as one continuous road.
+ */
+function RouteSegment({ flip }: { flip: boolean }) {
+  const stroke = {
+    fill: "none",
+    stroke: "var(--gold)",
+    strokeOpacity: 0.6,
+    strokeWidth: 1.25,
+    strokeDasharray: "2 7",
+    strokeLinecap: "round" as const,
+    vectorEffect: "non-scaling-stroke" as const,
+  };
+  return (
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        className="absolute inset-0 hidden h-full w-full overflow-visible md:block"
+      >
+        <path d={flip ? "M50 0 C8 22 8 78 50 100" : "M50 0 C92 22 92 78 50 100"} {...stroke} />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 28 100"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 top-0 h-full w-7 overflow-visible md:hidden"
+      >
+        <path d={flip ? "M14 0 C1 25 1 75 14 100" : "M14 0 C27 25 27 75 14 100"} {...stroke} />
+      </svg>
+    </>
+  );
+}
+
+function Waypoint() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute left-[14px] top-1 grid h-5 w-5 -translate-x-1/2 place-items-center rounded-full border border-gold/60 bg-wine md:left-1/2"
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+    </span>
+  );
+}
+
+function DestinationPin() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 32" className="mx-auto h-9 w-7 text-gold">
+      <path
+        d="M12 1C6 1 1.5 5.4 1.5 11.2 1.5 19 12 31 12 31s10.5-12 10.5-19.8C22.5 5.4 18 1 12 1Z"
+        fill="var(--wine)"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M12 15.6c-.2-.2-3.6-2.6-3.6-4.8 0-1.2.9-2 2-2 .7 0 1.3.4 1.6.9.3-.5.9-.9 1.6-.9 1.1 0 2 .8 2 2 0 2.2-3.4 4.6-3.6 4.8Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 function Milestone({ milestone, index, pending }: { milestone: StoryMilestone; index: number; pending?: boolean }) {
   const flip = index % 2 === 1;
-  const chapter = `Chapter ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][index] ?? index + 1}`;
+  const paragraphs = milestone.body?.split(/\n\s*\n/).filter((p) => p.trim()) ?? [];
 
   return (
-    <li className="relative pb-16 pl-10 last:pb-0 md:grid md:grid-cols-2 md:gap-20 md:pb-24 md:pl-0">
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-2 h-[0.6875rem] w-[0.6875rem] rotate-45 border border-gold bg-wine md:left-1/2 md:-translate-x-1/2"
-      />
-      <Reveal className={`${flip ? "md:col-start-2" : "md:text-right"}`}>
-        <p className="eyebrow">{milestone.dateLabel || chapter}</p>
-        <h3 className="display mt-4 text-3xl text-ivory sm:text-4xl">{milestone.title}</h3>
-        {milestone.body ? (
-          <p className="mt-5 text-muted">{milestone.body}</p>
+    <li className="relative pb-16 pl-12 md:grid md:grid-cols-2 md:gap-24 md:pb-28 md:pl-0">
+      <RouteSegment flip={flip} />
+      <Waypoint />
+      <Reveal className={`relative ${flip ? "md:col-start-2" : "md:text-right"}`}>
+        {milestone.dateLabel ? <p className="eyebrow mb-4">{milestone.dateLabel}</p> : null}
+        <h3 className="display text-3xl text-ivory sm:text-4xl">{milestone.title}</h3>
+        {paragraphs.length ? (
+          <div className="mt-5 space-y-4 text-muted">
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
         ) : pending ? (
           <p className="mt-5 text-sm italic text-rose">To be shared soon</p>
         ) : null}
@@ -62,7 +141,7 @@ function Milestone({ milestone, index, pending }: { milestone: StoryMilestone; i
       {milestone.photo ? (
         <Reveal
           delay={150}
-          className={`mt-8 md:mt-0 ${flip ? "md:col-start-1 md:row-start-1" : ""}`}
+          className={`relative mt-8 md:mt-0 ${flip ? "md:col-start-1 md:row-start-1" : ""}`}
         >
           <div className="overflow-hidden">
             <PhotoFrame photo={milestone.photo} sizes="(min-width: 768px) 40vw, 90vw" />
