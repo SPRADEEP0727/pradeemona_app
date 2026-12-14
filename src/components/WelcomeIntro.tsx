@@ -6,8 +6,8 @@ import { INTRO_SEEN_KEY } from "@/lib/constants";
 import { isoDate } from "@/lib/format";
 
 /**
- * Full-screen opening title card. Skippable (button, "Skip", Escape), never shown without JS,
- * and hidden for the rest of the browser session once dismissed.
+ * Full-screen opening title card. A tap anywhere (or the button, "Skip", Escape) enters; it is
+ * never shown without JS and stays hidden for the rest of the browser session once dismissed.
  */
 export function WelcomeIntro() {
   const [state, setState] = useState<"open" | "closing" | "closed">("open");
@@ -46,11 +46,12 @@ export function WelcomeIntro() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="intro-title"
+      onClick={state === "open" ? close : undefined}
       onAnimationEnd={(e) => {
         if (state === "closing" && e.target === e.currentTarget) setState("closed");
       }}
       className={`intro grain fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-ink px-6 text-center [.js:not(.intro-seen)_&]:flex ${
-        state === "closing" ? "animate-[fade_0.9s_var(--ease-film)_reverse_both]" : ""
+        state === "open" ? "cursor-pointer" : "pointer-events-none animate-[fade_0.7s_var(--ease-film)_reverse_both]"
       }`}
       style={{
         backgroundImage:
@@ -73,21 +74,16 @@ export function WelcomeIntro() {
         {wedding.brand}
       </p>
 
-      <div className="hairline anim-fade mt-8 w-32" style={{ animationDelay: "1300ms" }} aria-hidden="true" />
+      <div className="hairline anim-fade mt-8 w-32" style={{ animationDelay: "800ms" }} aria-hidden="true" />
 
       <p
         className="display anim-rise mt-8 text-2xl italic text-ivory/90 sm:text-3xl"
-        style={{ animationDelay: "1500ms" }}
+        style={{ animationDelay: "900ms" }}
       >
         {wedding.coupleNames}
       </p>
-      <p
-        className="anim-rise mt-3 text-sm tracking-[0.3em] text-muted"
-        style={{ animationDelay: "1700ms" }}
-      >
-        <time dateTime={isoDate(wedding.date)}>
-          {wedding.dateDotted}
-        </time>
+      <p className="anim-rise mt-3 text-sm tracking-[0.3em] text-muted" style={{ animationDelay: "1050ms" }}>
+        <time dateTime={isoDate(wedding.date)}>{wedding.dateDotted}</time>
       </p>
 
       <button
@@ -95,7 +91,7 @@ export function WelcomeIntro() {
         type="button"
         onClick={close}
         className="btn anim-rise mt-12"
-        style={{ animationDelay: "2000ms" }}
+        style={{ animationDelay: "1200ms" }}
       >
         Enter Our Wedding
       </button>
