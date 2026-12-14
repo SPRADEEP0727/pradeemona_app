@@ -19,14 +19,24 @@ const eventTime = parseTime(weddingConfig.event.time);
 
 const receptionDate = parseDate(weddingConfig.reception.date);
 const receptionTime = parseTime(weddingConfig.reception.time);
+const receptionEndTime = receptionTime ? parseTime(weddingConfig.reception.endTime) : null;
 
 const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
+
+/** Keyless Google Maps embed for a "lat,lng" pair or a place search. */
+function mapEmbedUrl(query: string | null | undefined): string | null {
+  const q = clean(query);
+  if (!q) return null;
+  const params = new URLSearchParams({ q, z: "16", output: "embed" });
+  return `https://maps.google.com/maps?${params.toString()}`;
+}
 
 function cleanPlace(place: EventPlace) {
   return {
     name: clean(place.name),
     address: clean(place.address),
     mapsUrl: safeUrl(place.mapsUrl),
+    mapEmbedUrl: mapEmbedUrl(place.mapEmbed),
   };
 }
 
@@ -78,7 +88,12 @@ export const wedding = {
     date: receptionDate,
     time: receptionTime,
     dateLabel: receptionDate ? formatLongDate(receptionDate) : null,
-    timeLabel: receptionTime ? formatTime(receptionTime) : null,
+    endTime: receptionEndTime,
+    timeLabel: receptionTime
+      ? receptionEndTime
+        ? `${formatTime(receptionTime)} – ${formatTime(receptionEndTime)}`
+        : formatTime(receptionTime)
+      : null,
   },
   hasReception: Boolean(receptionDate || receptionTime || receptionPlace.name || receptionPlace.address),
   heroPhoto: weddingConfig.photos.hero,
@@ -117,8 +132,23 @@ export type CalendarEvent = {
 
 const CEREMONY_DURATION_MS = 3 * 60 * 60 * 1000;
 
+/** Ends at the reception's close when it is the same day; otherwise a 3-hour ceremony window. */
+function calendarEndMs(): number {
+  const sameDay =
+    receptionDate &&
+    receptionDate.year === eventDate!.year &&
+    receptionDate.month === eventDate!.month &&
+    receptionDate.day === eventDate!.day;
+  const end = receptionEndTime ?? receptionTime;
+  if (sameDay && end) {
+    const ms = zonedTimeToUtc(receptionDate, end, weddingConfig.event.timeZone);
+    if (ms > wedding.targetMs) return ms;
+  }
+  return wedding.targetMs + CEREMONY_DURATION_MS;
+}
+
 export function weddingCalendarEvent(): CalendarEvent {
-  const location = [venue.name, venue.address].filter(Boolean).join(", ") || null;
+  const location = [venue.name, venue.address?.replace(/\s*\n\s*/g, ", ")].filter(Boolean).join(", ") || null;
   const base = {
     title: `${wedding.coupleNames} — Wedding`,
     description: `${wedding.tagline}. ${wedding.brand}`,
@@ -129,7 +159,7 @@ export function weddingCalendarEvent(): CalendarEvent {
       ...base,
       allDay: false,
       start: utcStamp(wedding.targetMs),
-      end: utcStamp(wedding.targetMs + CEREMONY_DURATION_MS),
+      end: utcStamp(calendarEndMs()),
     };
   }
   return { ...base, allDay: true, start: ymd(eventDate!), end: ymd(nextDay(eventDate!)) };

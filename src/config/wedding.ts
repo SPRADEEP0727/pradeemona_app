@@ -38,6 +38,11 @@ export type EventPlace = {
   address: string | null;
   /** A verified Google Maps (or other maps) URL. Never guess this. */
   mapsUrl: string | null;
+  /**
+   * What the embedded map should show: "lat,lng" coordinates (most precise) or a
+   * place search such as "Temple name, Town, District". Only use verified locations.
+   */
+  mapEmbed: string | null;
 };
 
 export type WeddingConfig = {
@@ -59,6 +64,8 @@ export type WeddingConfig = {
   reception: EventPlace & {
     date: string | null;
     time: string | null;
+    /** Optional 24h end time "HH:mm". */
+    endTime: string | null;
   };
   photos: {
     hero: Photo | null;
@@ -80,20 +87,24 @@ export const weddingConfig: WeddingConfig = {
   siteUrl: null, // e.g. "https://pradeemona.com" once deployed.
   event: {
     date: "2027-02-12",
-    time: null, // Add exact local ceremony (Muhurtham) time when confirmed, e.g. "09:30".
+    time: "05:00", // Muhurtham, local time.
     timeZone: "Asia/Kolkata",
   },
   venue: {
-    name: null, // Add ceremony venue name.
-    address: null, // Add full venue address.
-    mapsUrl: null, // Add a verified Google Maps link.
+    name: "Arulmigu Kasi Viswanathar Temple",
+    address: "Thathaiyangarpet (Tha. Pettai)\nMusiri Taluk, Tiruchirappalli District\nTamil Nadu 621214",
+    mapsUrl: "https://share.google/jwdgvcckGO26HkJvO",
+    // Matches Google's listing "Kasi Vishwanathar temple" (plus code 4FC2+Q2J, Thathaiyangarpet 621214).
+    mapEmbed: "Kasi Vishwanathar temple Thathaiyangarpet Musiri Tamil Nadu 621214",
   },
   reception: {
-    date: null, // "YYYY-MM-DD", if applicable.
-    time: null, // "HH:mm", if applicable.
-    name: null,
-    address: null,
-    mapsUrl: null,
+    date: "2027-02-12", // Same day as the wedding.
+    time: "09:00",
+    endTime: "12:00",
+    name: "V.S. Natesanpillai Thirumanamandapam",
+    address: "Thathaiyangarpet (Tha. Pettai)\nMusiri Taluk, Tiruchirappalli District\nTamil Nadu",
+    mapsUrl: "https://maps.app.goo.gl/iWsz2nffba5fKy8L9",
+    mapEmbed: "11.1251621,78.4518351", // From the Google Maps link above.
   },
   photos: {
     // Example once supplied:
