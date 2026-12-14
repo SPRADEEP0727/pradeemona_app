@@ -1,5 +1,5 @@
 import { GoldDust } from "@/components/Ornaments";
-import { HeroStage } from "@/components/HeroStage";
+import { HeroArch } from "@/components/HeroArch";
 import { PhotoFrame, PhotoPlaceholder } from "@/components/PhotoFrame";
 import { wedding } from "@/lib/wedding";
 import { isoDate } from "@/lib/format";
@@ -29,8 +29,8 @@ export function HeroSection() {
         }}
       />
 
-      {/* The illustrated stage stands in for a photograph until one is configured. */}
-      {wedding.heroPhoto ? null : <HeroStage />}
+      {/* The illustrated arch stands in for a photograph until one is configured. */}
+      {wedding.heroPhoto ? null : <HeroArch />}
       <GoldDust />
 
       <div className="relative mx-auto w-full max-w-7xl px-5 pb-16 pt-32 sm:px-8 sm:pb-24">
