@@ -21,7 +21,6 @@ export function InvitationSection() {
     { label: "Date", value: r.dateLabel, optional: true },
     { label: "Time", value: r.timeLabel, optional: true },
     { label: "Venue", value: r.name, optional: true },
-    { label: "Address", value: r.address, optional: true },
   ];
 
   return (
